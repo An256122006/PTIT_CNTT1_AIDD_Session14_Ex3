@@ -12,7 +12,7 @@ function handleRevenue({ res, url, db }) {
   if (from > to) return sendError(res, 400, 'INVALID_DATE', 'from phải trước hoặc bằng to');
   const rows = db.prepare(
     "SELECT id, customer_id, amount, returned_at FROM orders WHERE status = 'returned' AND returned_at >= ? AND returned_at <= ? ORDER BY returned_at, id"
-  ).all(from, to);
+  ).all(`${from} 00:00:00`, `${to} 23:59:59`);
   const total = rows.reduce((s, d) => s + d.amount, 0);
   sendJson(res, 200, { from, to, order_count: rows.length, total_amount: total, total_amount_text: vnd(total), orders: rows });
 }
